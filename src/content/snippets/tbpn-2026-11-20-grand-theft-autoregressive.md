@@ -18,7 +18,7 @@ What the name main character is in Grand Theft Auto 3? Claude.
 
 **Coincidence? I think not.** 
 
-GTA 6 was supposed to launch May 26th of 2026. What else dropped on Math 26th? Version 3.3 of Anthropic's Responsible Scaling Policy. 
+GTA 6 was supposed to launch May 26th of 2026. What else dropped on March 26th? Version 3.3 of Anthropic's Responsible Scaling Policy. 
 
 **Coincidence? I think not.** 
 
