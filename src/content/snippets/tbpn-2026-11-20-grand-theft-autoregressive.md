@@ -36,7 +36,7 @@ You want a real connection between GTA and Anthropic? Reed Hastings - a Sr. Exec
 
 **Coincidence? I think not.** 
 
-I want you to rearrange the letters in "Anthropic," because it's a perfect letter-for-letter anagram of "Hit Cop Ran." Coincidence? I think not.
+Rearrange the letters in "Anthropic", and you get a perfect letter-for-letter anagram of "Hit Cop Ran." Coincidence? I think not.
 
 **Coincidence? I think not.** 
 
