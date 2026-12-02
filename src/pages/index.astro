@@ -1,9 +1,24 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout'
-import { getPosts } from '@/utils'
+import { getPosts, getSnippets } from '@/utils'
 
 const posts = await getPosts()
 const latest = posts[0]
+const latestSnippets = (await getSnippets()).slice(0, 2)
+
+// Snippets have no description, so preview the opening of the text
+const excerpt = (markdown = '', max = 180) => {
+	const text = markdown
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+		.replace(/<[^>]+>/g, '')
+		.replace(/[*_#>`]/g, '')
+		.replace(/\s+/g, ' ')
+		.trim()
+	return text.length > max
+		? `${text.slice(0, max).replace(/\s+\S*$/, '')}…`
+		: text
+}
 
 const fmt = (date: Date) =>
 	date.toLocaleDateString('en-US', {
@@ -74,6 +89,27 @@ const fmt = (date: Date) =>
 							<span class='post-meta'>{fmt(latest.data.pubDate)}</span>
 							<p>{latest.data.description}</p>
 						</li>
+					</ul>
+				</>
+			)
+		}
+
+		{
+			latestSnippets.length > 0 && (
+				<>
+					<h2>Latest Snippets</h2>
+					<ul class='post-list'>
+						{latestSnippets.map((snippet) => (
+							<li>
+								<h3>
+									<a href={`/snippets#${snippet.id}`}>
+										{snippet.data.title || snippet.data.company || 'Snippet'}
+									</a>
+								</h3>
+								<span class='post-meta'>{fmt(snippet.data.pubDate)}</span>
+								<p>{excerpt(snippet.body)}</p>
+							</li>
+						))}
 					</ul>
 				</>
 			)
