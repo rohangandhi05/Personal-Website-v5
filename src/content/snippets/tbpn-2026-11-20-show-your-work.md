@@ -6,7 +6,7 @@ tags:
 image: ''
 imageAlt: ''
 pubDate: 2026-12-01T12:00:00.000-07:00
-draft: true
+draft: false
 ---
 
 In 1859, Bernhard Riemann made a guess about prime numbers, the 2, 3, 5, 7s that every number is built from. They look random, but he bet there's a hidden pattern in where they show up.
@@ -19,4 +19,4 @@ Plot twist: the same day, a Stanford postdoc put out a separate proof written en
 
 Now the irony. Anthropic had gone public the day before. Its AI may have just helped crack the most famous problem in math, and the stock still fell 10%. Mathematicians spent 167 years on it. Wall Street gave it one trading session.
 
-Experts are still checking both proofs, and some critics side-eyed the timing so close to the IPO. Every math teacher said show your work. Nobody meant 17 million lines.
+Although the proof will likely take years to validate, critics are side-eyeing the likelyhood of its impact considering the timing being so close to the IPO.
