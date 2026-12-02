@@ -7,7 +7,7 @@ tags:
 image: ''
 imageAlt: ''
 pubDate: 2026-12-01T14:00:00.000-07:00
-draft: true
+draft: false
 ---
 
 Colossal Biosciences has one of the strangest job descriptions in tech: bring extinct animals back. Co-founded in 2021 by Ben Lamm and Harvard geneticist George Church, its to-do list includes the woolly mammoth, the dodo and the Tasmanian tiger.
