@@ -18,4 +18,6 @@ Today it announced two more, Baer and Ghost, born this fall. That makes a pack o
 
 Where AI comes in: ancient DNA survives in tiny broken pieces, like a book that went through a shredder. Colossal used AI models to piece the dire wolf genome back together and line it up against the gray wolf's.
 
-Now it's doing the same for the dodo, using AI to find the genetic switches behind that ice-cream-scoop beak. Lamm's pitch: "De-extinction is as much a data problem as a biology problem." Jurassic Park filled its DNA gaps with frog. Colossal is using AI. Let's hope that goes better.
+Now it's doing the same for the dodo, using AI to find the genetic switches behind that ice-cream-scoop beak. Lamm's pitch: "De-extinction is as much a data problem as a biology problem." Jurassic Park filled its DNA gaps with token. 
+
+Jai mata di
