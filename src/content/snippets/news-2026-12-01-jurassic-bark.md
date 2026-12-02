@@ -1,6 +1,11 @@
 ---
-title: Jurassic Bark
-tags: ["Health", "AI"]
+title: I guess Jurassic Park wasn't fiction
+company: ''
+tags:
+  - Health
+  - AI
+image: ''
+imageAlt: ''
 pubDate: 2026-12-01T14:00:00.000-07:00
 draft: true
 ---
