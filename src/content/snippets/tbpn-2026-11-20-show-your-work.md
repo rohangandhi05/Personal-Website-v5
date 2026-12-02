@@ -1,6 +1,10 @@
 ---
 title: Claude Showed Its Work
-tags: ["AI"]
+company: ''
+tags:
+  - AI
+image: ''
+imageAlt: ''
 pubDate: 2026-12-01T12:00:00.000-07:00
 draft: true
 ---
@@ -9,7 +13,7 @@ In 1859, Bernhard Riemann made a guess about prime numbers, the 2, 3, 5, 7s that
 
 Nobody could prove it for 167 years. It's one of math's seven \$1 million Millennium Prize Problems, and thousands of results start with "assuming Riemann was right." If he was wrong, all of that comes down like a Jenga tower.
 
-On Nov. 20, Anthropic mathematician Levent Alpöge said he and Claude proved it. The proof is written in Lean, a language where a computer checks every step, and it runs 17 million lines. Number theorist Brian Conrey called it "the biggest thing I think that's ever happened in mathematics."
+On Nov. 20, Anthropic mathematician Levent Alpöge published a 250,000 page proof with the help of Claude. The proof is written in Lean, a language where a computer checks every step, and it runs 17 million lines. Number theorist Brian Conrey called it "the biggest thing I think that's ever happened in mathematics."
 
 Plot twist: the same day, a Stanford postdoc put out a separate proof written entirely by humans. 167 years of nothing, then two show up at once, like buses.
 
