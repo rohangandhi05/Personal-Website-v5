@@ -7,7 +7,7 @@ tags:
 image: ''
 imageAlt: ''
 pubDate: 2026-11-24T22:16:00.000-07:00
-draft: true
+draft: false
 ---
 
 Is there more than meets the eye to the fact that Anthropic went public on the day GTA 6 launched? 
