@@ -11,3 +11,5 @@ draft: false
 Quick shoutout to Cerebras who are currently "lil-bro"ing the up and coming startup Nvidia, by currently making an AI chip the size of a dinner plate and, per independent testers, runs AI more than twice as fast as the next-fastest provider. Where inference has never been as vital as before, you would think Jensen got it covered. 
 
 Nvidia still sells way more chips (for now). But on speed? As Ricky Bobby said, if you ain't first, you're last.
+
+Dec 1st update: Cerebras and NVIDIA Collaborate to Accelerate Agentic Inference (LOL I guess Jensen did have it covered)
