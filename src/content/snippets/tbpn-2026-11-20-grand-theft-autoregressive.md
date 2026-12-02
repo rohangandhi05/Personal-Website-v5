@@ -12,9 +12,9 @@ draft: false
 
 Is there more than meets the eye to the fact that Anthropic went public on the day GTA 6 launched? 
 
-So, in 2001, Claude Shannon, the father of information theory, died. That's the namesake for Claude, the model from Anthropic. That same year, Rockstar introduced Grand Theft Auto 3. 
+In 2001, Claude Shannon, the father of information theory, died. That's the namesake for Claude, the model from Anthropic. That same year, Rockstar introduced Grand Theft Auto 3. 
 
-What the name main character is in Grand Theft Auto 3?  Claude. 
+What the name main character is in Grand Theft Auto 3? Claude. 
 
 **Coincidence? I think not.** 
 
