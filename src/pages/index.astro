@@ -78,27 +78,19 @@ const fmt = (date: Date) =>
 		</div>
 
 		{
-			latest && (
+			(latest || latestSnippets.length > 0) && (
 				<>
-					<h2>Latest Post</h2>
+					<h2>Latest</h2>
 					<ul class='post-list'>
-						<li>
-							<h3>
-								<a href={`/post/${latest.id}/`}>{latest.data.title}</a>
-							</h3>
-							<span class='post-meta'>{fmt(latest.data.pubDate)}</span>
-							<p>{latest.data.description}</p>
-						</li>
-					</ul>
-				</>
-			)
-		}
-
-		{
-			latestSnippets.length > 0 && (
-				<>
-					<h2>Latest Snippets</h2>
-					<ul class='post-list'>
+						{latest && (
+							<li>
+								<h3>
+									<a href={`/post/${latest.id}/`}>{latest.data.title}</a>
+								</h3>
+								<span class='post-meta'>{fmt(latest.data.pubDate)}</span>
+								<p>{latest.data.description}</p>
+							</li>
+						)}
 						{latestSnippets.map((snippet) => (
 							<li>
 								<h3>
