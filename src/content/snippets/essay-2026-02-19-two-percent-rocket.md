@@ -7,7 +7,7 @@ tags:
 image: ''
 imageAlt: ''
 pubDate: 2026-12-01T13:00:00.000-07:00
-draft: true
+draft: false
 ---
 
 One of the best essays I've read in a while: Max Olson's ["Atoms are Cheap, Process is Pricey."](https://futureblind.com/p/atoms-are-cheap-process-is-pricey) The question it asks: SpaceX shows its playbook in public, so why can't anyone copy it?
