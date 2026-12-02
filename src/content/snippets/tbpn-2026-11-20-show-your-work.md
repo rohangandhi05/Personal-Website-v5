@@ -17,4 +17,6 @@ On Nov. 20, Anthropic mathematician Levent Alpöge published a 250,000 page proo
 
 Plot twist: the same day, a Stanford postdoc put out a separate proof written entirely by humans. 167 years of nothing, then two show up at once, like buses.
 
-Experts are still checking both, and some critics pointed out the timing landed right around Anthropic's IPO. Every math teacher said show your work. Nobody meant 17 million lines.
+Now the irony. Anthropic had gone public the day before. Its AI may have just helped crack the most famous problem in math, and the stock still fell 10%. Mathematicians spent 167 years on it. Wall Street gave it one trading session.
+
+Experts are still checking both proofs, and some critics side-eyed the timing so close to the IPO. Every math teacher said show your work. Nobody meant 17 million lines.
