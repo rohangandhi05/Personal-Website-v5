@@ -839,7 +839,8 @@ const sectors = [
 		display: flex;
 		align-items: center;
 		height: 2.5rem;
-		background: var(--bg-color);
+		/* A shade off the page so the strip reads as its own surface */
+		background: #f8e4d3;
 		border-top: 1px solid var(--border-color);
 		font-family: 'JetBrains Mono', ui-monospace, monospace;
 		font-size: 0.8rem;
@@ -847,6 +848,7 @@ const sectors = [
 	}
 
 	:global([data-theme='dark']) .ticker {
+		background: #29231f;
 		--up: #4caf6e;
 		--down: #e5534b;
 	}
