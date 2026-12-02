@@ -15,3 +15,5 @@ Quick shoutout to Cerebras who are currently "lil-bro"ing the up and coming star
 Nvidia still sells way more chips (for now). But on speed? As Ricky Bobby said, if you ain't first, you're last.
 
 Dec 1st update: Cerebras and NVIDIA announce a chip collaboration to accelerate Agentic Inference (LOL I guess Jensen did have it covered)
+
+Frankly, I'm still curious who can generate the most tokens per watt.
