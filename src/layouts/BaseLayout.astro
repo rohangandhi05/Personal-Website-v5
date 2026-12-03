@@ -24,6 +24,21 @@ const currentYear = new Date().getFullYear()
 		/>
 		<slot name='head' />
 		<!-- Private visitor counts, viewed in the Vercel dashboard -->
+		<script is:inline>
+			// Visit any page with ?notrack once to stop counting this browser,
+			// or ?track to start again
+			try {
+				const params = new URLSearchParams(location.search)
+				if (params.has('notrack')) localStorage.setItem('notrack', '1')
+				if (params.has('track')) localStorage.removeItem('notrack')
+			} catch {}
+			window.webAnalyticsBeforeSend = (event) => {
+				try {
+					if (localStorage.getItem('notrack')) return null
+				} catch {}
+				return event
+			}
+		</script>
 		<Analytics />
 
 		<!-- Set theme before paint to avoid flash -->
