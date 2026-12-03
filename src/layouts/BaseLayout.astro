@@ -1,4 +1,5 @@
 ---
+import Analytics from '@vercel/analytics/astro'
 import BaseHead from '@/components/BaseHead'
 import { siteConfig } from '@/site-config'
 
@@ -22,6 +23,8 @@ const currentYear = new Date().getFullYear()
 			articleDate={articleDate}
 		/>
 		<slot name='head' />
+		<!-- Private visitor counts, viewed in the Vercel dashboard -->
+		<Analytics />
 
 		<!-- Set theme before paint to avoid flash -->
 		<script is:inline>
