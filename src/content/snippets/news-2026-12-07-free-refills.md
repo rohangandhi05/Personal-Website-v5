@@ -7,7 +7,7 @@ tags:
 image: /assets/uploads/xg7nwz3f97tg1.png
 imageAlt: ''
 pubDate: 2026-12-07T14:00:00.000-07:00
-draft: true
+draft: false
 ---
 
 The free users it used to brag about are now its most expensive habit. ChatGPT has around 900 million users and only a small slice of them pay. Every person asking it to rewrite their dating bio burns real compute for nothing.
