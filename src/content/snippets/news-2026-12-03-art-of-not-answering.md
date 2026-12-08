@@ -1,5 +1,5 @@
 ---
-title: The Art of Dodging the Questions
+title: The Art of Dodging the Question
 company: ''
 tags:
   - Chips & Compute
