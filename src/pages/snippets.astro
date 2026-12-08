@@ -117,6 +117,16 @@ const sectors = [
 				)}
 				{data.title && <h2>{data.title}</h2>}
 				<div class='post-content'>
+					{data.image && (
+						<figure class='snippet-image'>
+							<img
+								src={data.image}
+								alt={data.imageAlt ?? ''}
+								loading='lazy'
+								decoding='async'
+							/>
+						</figure>
+					)}
 					<span class='dateline'>
 						<a href={`#${id}`} title='Link to this snippet'>
 							<time datetime={data.pubDate.toISOString()}>
@@ -127,16 +137,6 @@ const sectors = [
 					</span>
 					<Content />
 				</div>
-				{data.image && (
-					<figure class='snippet-image'>
-						<img
-							src={data.image}
-							alt={data.imageAlt ?? ''}
-							loading='lazy'
-							decoding='async'
-						/>
-					</figure>
-				)}
 				<button
 					class='snippet-toggle'
 					type='button'
@@ -669,20 +669,30 @@ const sectors = [
 		mask-image: linear-gradient(to bottom, #000 45%, transparent);
 	}
 
-	/* Optional picture under the text; hidden with the rest of a collapsed snippet */
+	/* Optional picture floated right with the text wrapping around it;
+	   hidden while the snippet is collapsed */
 	.snippet-image {
-		margin: 0.75rem 0 0;
+		float: right;
+		width: min(42%, 18rem);
+		margin: 0.4rem 0 0.75rem 1.25rem;
 	}
 
 	.snippet-image img {
 		display: block;
 		margin: 0;
-		max-width: 100%;
-		max-height: 26rem;
-		width: auto;
+		width: 100%;
 		height: auto;
 		border: 1px solid var(--border-color);
 		border-radius: 8px;
+	}
+
+	/* Too narrow to wrap nicely on phones, so stack it above the text */
+	@media (max-width: 560px) {
+		.snippet-image {
+			float: none;
+			width: 100%;
+			margin: 0 0 0.75rem;
+		}
 	}
 
 	.snippet.is-collapsed .snippet-image {
