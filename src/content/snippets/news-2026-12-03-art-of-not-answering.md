@@ -6,7 +6,7 @@ tags:
   - Big Tech
 image: /assets/uploads/126e8ad6-aad2-4ec7-9b3b-cb21379db748_1_201_a.jpeg
 imageAlt: ''
-pubDate: 2026-12-07T13:00:00.000-07:00
+pubDate: 2026-12-05T13:00:00.000-07:00
 draft: false
 ---
 
