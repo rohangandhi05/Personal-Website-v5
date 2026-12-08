@@ -7,10 +7,10 @@ draft: true
 
 Warren Buffett died on Dec. 1. He was 96.
 
-He took Berkshire Hathaway, a struggling New England textile mill he later called one of his worst investments, and turned it into a company worth about \$1.2 trillion. From 1965 to 2025 it returned 19.7% a year. The S&P 500 did 10.5%.
+He took control of Berkshire Hathaway, a failing New England textile maker he later called one of his worst investments, and turned it into a holding company with a market cap of roughly \$1.2 trillion. From 1965 to 2025 it compounded at 19.7% a year, versus 10.5% for the S&P 500.
 
-His secret was boring on purpose: buy great businesses and hold them. He said to invest "like a Catholic marries — for life."
+The method came from Benjamin Graham's value investing: estimate what a business is actually worth, buy it below that price, and ignore the market's mood swings. Then hold it indefinitely. Buffett said to invest "like a Catholic marries — for life."
 
-And he never acted rich. He lived in the same Omaha house he bought in 1958 for \$31,500, told his kids not to expect a big inheritance, and pledged to give away 99% of his fortune.
+He applied the same discipline to himself. He lived in the same Omaha house he bought in 1958 for \$31,500, told his kids not to expect a big inheritance, and pledged to give away 99% of his fortune.
 
-The greatest investor of all time could have bought any house on Earth. He just never found one that was undervalued enough.
+The greatest capital allocator of all time could have bought any house on Earth. He just never found one trading below intrinsic value.
