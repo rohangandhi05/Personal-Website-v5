@@ -7,7 +7,7 @@ tags:
 image: /assets/uploads/126e8ad6-aad2-4ec7-9b3b-cb21379db748_1_201_a.jpeg
 imageAlt: ''
 pubDate: 2026-12-07T13:00:00.000-07:00
-draft: true
+draft: false
 ---
 
 On Dec. 3, Jensen Huang sat before the Senate Banking Committee to answer questions about Nvidia chips smuggled into China. He mostly didn't. Here are his top three dodges, ranked, by my count of the transcript.
