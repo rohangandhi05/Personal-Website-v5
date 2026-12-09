@@ -16,5 +16,3 @@ Public markets aren't much calmer. Buffett's favorite gauge, total market cap di
 The funny part is that private markets might be the bargain bin. 2022 through 2024 barely had any IPOs, so a lot of investors are stuck holding companies years longer than planned and need to sell. That makes it a buyer's market for non-AI growth companies while the public side feels frothy.
 
 So what do you do with all that? They say the only free lunch in finance is diversification: own a lot of different things in a lot of different places, and don't bet everything on one trend being right on schedule. And go easy on debt. Leverage feels great on the way up, and it's what forces you to sell at the bottom on the way down.
-
-Right now diversification might be the only thing in the market that isn't priced for perfection.
