@@ -14,5 +14,3 @@ That doesn't mean AI is hype. It might be the biggest invention since electricit
 Public markets aren't much calmer. Buffett's favorite gauge, total market cap divided by GDP, flashes a warning above 100%, and we're way past it. And a huge share of the index rides on a handful of mega-cap tech names, the kind of concentration we last saw with telecom stocks in the dot-com era.
 
 The funny part is that private markets might be the bargain bin. 2022 through 2024 barely had any IPOs, so a lot of investors are stuck holding companies years longer than planned and need to sell. That makes it a buyer's market for non-AI growth companies while the public side feels frothy.
-
-So what do you do with all that? They say the only free lunch in finance is diversification: own a lot of different things in a lot of different places, and don't bet everything on one trend being right on schedule. And go easy on debt. Leverage feels great on the way up, and it's what forces you to sell at the bottom on the way down.
