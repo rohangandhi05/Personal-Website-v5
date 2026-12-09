@@ -14,3 +14,5 @@ That doesn't mean AI is hype. It might be the biggest invention since electricit
 Public markets aren't much calmer. Buffett's favorite gauge, total market cap divided by GDP, flashes a warning above 100%, and we're way past it. And a huge share of the index rides on a handful of mega-cap tech names, the kind of concentration we last saw with telecom stocks in the dot-com era.
 
 The funny part is that private markets might be the bargain bin. 2022 through 2024 barely had any IPOs, so a lot of investors are stuck holding companies years longer than planned and need to sell. That makes it a buyer's market for non-AI growth companies while the public side feels frothy.
+
+That's what "priced for perfection" really means: the price already assumes everything goes right. AI has to change the world, on schedule, and the winners have to be the companies everyone already owns. Maybe it all works out. But the cycle has never skipped the hangover, and the people who make the most money are usually the ones who still have cash when it shows up.
