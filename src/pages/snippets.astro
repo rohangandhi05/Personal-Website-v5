@@ -520,7 +520,7 @@ const sectors = [
 			if (wheel) {
 				const items = [...wheel.querySelectorAll('li')]
 				const ITEM = 38 // px between titles along the drum
-				const RADIUS = 190 // smaller = a tighter, more curved drum
+				const RADIUS = 290 // smaller = a tighter, more curved drum
 				const FRONT_SCALE = 1.22 // the snippet being read
 				const STEP = ITEM / RADIUS // radians per title
 				const EDGE = Math.PI / 2 - 0.1
@@ -796,14 +796,14 @@ const sectors = [
 			top: 50%;
 			z-index: 4;
 			width: calc((100vw - 45rem) / 2 - 3rem);
-			height: min(30rem, 70vh);
+			height: min(46rem, 82vh);
 			transform: translateY(-50%);
 			/* Fade the top and bottom of the drum into the page */
 			mask-image: linear-gradient(
 				to bottom,
 				transparent,
-				#000 18%,
-				#000 82%,
+				#000 10%,
+				#000 90%,
 				transparent
 			);
 		}
@@ -814,7 +814,7 @@ const sectors = [
 			margin: 0;
 			padding: 0;
 			list-style: none;
-			perspective: 420px;
+			perspective: 600px;
 		}
 
 		.wheel li {
