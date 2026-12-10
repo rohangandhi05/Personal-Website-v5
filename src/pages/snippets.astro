@@ -590,7 +590,8 @@ const sectors = [
 				// Tabbing to a title brings it round to the front
 				wheel.addEventListener('focusin', (e) => {
 					const li = e.target.closest('li')
-					if (!li) return
+					// Keyboard only: a mouse click would spin the title out from under the cursor
+					if (!li || !e.target.matches(':focus-visible')) return
 					focused = items.indexOf(li)
 					sync()
 				})
