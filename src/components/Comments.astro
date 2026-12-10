@@ -1,0 +1,299 @@
+---
+interface Props {
+	slug: string
+}
+
+const { slug } = Astro.props
+---
+
+<section class='comments' id='comments' data-slug={slug}>
+	<h2>Comments</h2>
+
+	<ol class='comment-list' aria-live='polite'></ol>
+	<p class='comment-empty' hidden>No comments yet. Start it off.</p>
+
+	<form class='comment-form'>
+		<label>
+			<span>Name <em>(optional)</em></span>
+			<input
+				name='name'
+				maxlength='40'
+				placeholder='Anonymous'
+				autocomplete='nickname'
+			/>
+		</label>
+		<label>
+			<span>Comment</span>
+			<textarea name='text' rows='4' minlength='2' maxlength='1000' required
+			></textarea>
+		</label>
+		<div class='comment-actions'>
+			<button type='submit'>Post comment</button>
+			<p class='comment-status' role='status'></p>
+		</div>
+	</form>
+</section>
+
+<script>
+	const section = document.getElementById('comments') as HTMLElement
+	const slug = section.dataset.slug as string
+	const list = section.querySelector('.comment-list') as HTMLOListElement
+	const empty = section.querySelector('.comment-empty') as HTMLElement
+	const form = section.querySelector('.comment-form') as HTMLFormElement
+	const status = section.querySelector('.comment-status') as HTMLElement
+	const submit = form.querySelector('button') as HTMLButtonElement
+
+	type Comment = { id: string; name: string; text: string; createdAt: string }
+
+	// A random id so one visitor's reports only count once
+	const reporterId = () => {
+		try {
+			let id = localStorage.getItem('comment-reporter')
+			if (!id) {
+				id = crypto.randomUUID()
+				localStorage.setItem('comment-reporter', id)
+			}
+			return id
+		} catch {
+			return crypto.randomUUID()
+		}
+	}
+
+	const fmt = (iso: string) =>
+		new Date(iso).toLocaleDateString('en-US', {
+			year: 'numeric',
+			month: 'long',
+			day: 'numeric'
+		})
+
+	// Built with textContent so nothing a visitor types is ever run as HTML
+	const renderComment = (comment: Comment) => {
+		const item = document.createElement('li')
+		item.className = 'comment'
+
+		const meta = document.createElement('p')
+		meta.className = 'comment-meta'
+		const name = document.createElement('strong')
+		name.textContent = comment.name
+		const date = document.createElement('time')
+		date.dateTime = comment.createdAt
+		date.textContent = fmt(comment.createdAt)
+		meta.append(name, ' · ', date)
+
+		const text = document.createElement('p')
+		text.className = 'comment-text'
+		text.textContent = comment.text
+
+		const report = document.createElement('button')
+		report.type = 'button'
+		report.className = 'comment-report'
+		report.textContent = 'Report'
+		report.addEventListener('click', async () => {
+			report.disabled = true
+			try {
+				await fetch('/api/comments', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						action: 'report',
+						slug,
+						id: comment.id,
+						reporter: reporterId()
+					})
+				})
+				report.textContent = 'Reported'
+			} catch {
+				report.disabled = false
+			}
+		})
+
+		item.append(meta, text, report)
+		return item
+	}
+
+	const showEmpty = () => {
+		empty.hidden = list.children.length > 0
+	}
+
+	const load = async () => {
+		try {
+			const res = await fetch(`/api/comments?slug=${encodeURIComponent(slug)}`)
+			if (!res.ok) throw new Error()
+			const { comments } = (await res.json()) as { comments: Comment[] }
+			list.replaceChildren(...comments.map(renderComment))
+			showEmpty()
+		} catch {
+			// No storage yet (e.g. local dev) or the API is down: hide the section
+			section.hidden = true
+		}
+	}
+
+	form.addEventListener('submit', async (e) => {
+		e.preventDefault()
+		const data = new FormData(form)
+		submit.disabled = true
+		status.textContent = 'Posting…'
+		try {
+			const res = await fetch('/api/comments', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					slug,
+					name: data.get('name'),
+					text: data.get('text')
+				})
+			})
+			const body = await res.json()
+			if (!res.ok) throw new Error(body.error)
+			list.append(renderComment(body.comment))
+			showEmpty()
+			form.reset()
+			status.textContent = 'Posted.'
+		} catch (err) {
+			status.textContent =
+				(err as Error).message || 'Something went wrong. Try again.'
+		} finally {
+			submit.disabled = false
+		}
+	})
+
+	load()
+</script>
+
+<style>
+	.comments {
+		margin-top: 4rem;
+		padding-top: 2rem;
+		border-top: 1px solid var(--border-color);
+		font-family: 'EB Garamond', serif;
+	}
+
+	.comments h2 {
+		font-weight: 500;
+		font-size: 1.6em;
+		margin: 0 0 1.5rem;
+	}
+
+	.comment-list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
+	.comment-list :global(.comment) {
+		padding: 1rem 0;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.comment-list :global(.comment-meta) {
+		margin: 0 0 0.3rem;
+		color: var(--link-hover-color);
+		font-size: 0.95em;
+	}
+
+	.comment-list :global(.comment-meta strong) {
+		color: var(--heading-color);
+		font-weight: 600;
+	}
+
+	.comment-list :global(.comment-text) {
+		margin: 0;
+		font-size: 1.1em;
+		line-height: 1.6;
+		white-space: pre-line;
+		overflow-wrap: anywhere;
+	}
+
+	.comment-list :global(.comment-report) {
+		margin-top: 0.3rem;
+		padding: 0;
+		border: none;
+		background: none;
+		font: inherit;
+		font-size: 0.85em;
+		color: var(--link-hover-color);
+		cursor: pointer;
+		opacity: 0.7;
+	}
+
+	.comment-list :global(.comment-report:hover:not(:disabled)) {
+		opacity: 1;
+		text-decoration: underline;
+	}
+
+	.comment-empty {
+		color: var(--link-hover-color);
+		font-style: italic;
+	}
+
+	.comment-form {
+		display: grid;
+		gap: 1rem;
+		margin-top: 2rem;
+	}
+
+	.comment-form label {
+		display: grid;
+		gap: 0.35rem;
+	}
+
+	.comment-form label span {
+		font-size: 1em;
+		color: var(--heading-color);
+	}
+
+	.comment-form em {
+		color: var(--link-hover-color);
+	}
+
+	.comment-form input,
+	.comment-form textarea {
+		font: inherit;
+		font-size: 1.05em;
+		padding: 0.6rem 0.75rem;
+		color: var(--text-color);
+		background: var(--bg-color);
+		border: 1px solid var(--blockquote-border);
+		border-radius: 6px;
+	}
+
+	.comment-form textarea {
+		resize: vertical;
+		min-height: 6rem;
+	}
+
+	.comment-form input:focus,
+	.comment-form textarea:focus {
+		outline: none;
+		border-color: var(--link-hover-color);
+	}
+
+	.comment-actions {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
+	.comment-actions button {
+		font: inherit;
+		font-size: 1.05em;
+		padding: 0.45rem 1.1rem;
+		color: var(--bg-color);
+		background: var(--heading-color);
+		border: none;
+		border-radius: 6px;
+		cursor: pointer;
+	}
+
+	.comment-actions button:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+
+	.comment-status {
+		margin: 0;
+		color: var(--link-hover-color);
+		font-style: italic;
+	}
+</style>

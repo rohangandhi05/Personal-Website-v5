@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content'
+import Comments from '@/components/Comments'
 import BaseLayout from '@/layouts/BaseLayout'
 
 type Props = {
@@ -7,7 +8,7 @@ type Props = {
 	data: CollectionEntry<'blog'>['data']
 }
 
-const { data } = Astro.props
+const { id, data } = Astro.props
 const { title, description, pubDate } = data
 
 const articleDate = pubDate.toISOString()
@@ -31,6 +32,8 @@ const fmt = pubDate.toLocaleDateString('en-US', {
 			<slot />
 		</div>
 	</article>
+
+	<Comments slug={id} />
 </BaseLayout>
 
 <style>

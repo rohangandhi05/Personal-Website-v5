@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Comments — Writing Desk</title>
+    <style>
+      :root {
+        --bg: #f5f5f7;
+        --card: #fff;
+        --text: #1d1d1f;
+        --muted: #6e6e73;
+        --border: #d2d2d7;
+        --accent: #0071e3;
+        --danger: #d70015;
+        color-scheme: light;
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text',
+          'Helvetica Neue', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 40px 16px 80px;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 600;
+        margin: 0 0 4px;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 0 0 24px;
+      }
+      form {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 24px;
+      }
+      input {
+        flex: 1;
+        font: inherit;
+        padding: 8px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      button.danger {
+        color: var(--danger);
+      }
+      button.confirm {
+        background: var(--danger);
+        border-color: var(--danger);
+        color: #fff;
+      }
+      .status {
+        color: var(--muted);
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 12px;
+      }
+      li {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+      li.hidden {
+        opacity: 0.6;
+      }
+      .meta {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .meta a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      .badge {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        background: #ffe5e7;
+        color: var(--danger);
+        font-size: 12px;
+      }
+      .text {
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        margin: 0 0 10px;
+        line-height: 1.5;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Comments</h1>
+      <p class="sub">The latest 200 comments across every post.</p>
+
+      <form id="login">
+        <input
+          id="key"
+          type="password"
+          placeholder="Admin key"
+          autocomplete="current-password"
+          required
+        />
+        <button class="primary" type="submit">Load</button>
+      </form>
+
+      <p class="status" id="status"></p>
+      <ul id="list"></ul>
+    </main>
+
+    <script>
+      const KEY = 'comments-admin-key'
+      const form = document.getElementById('login')
+      const input = document.getElementById('key')
+      const list = document.getElementById('list')
+      const status = document.getElementById('status')
+
+      const getKey = () => {
+        try {
+          return localStorage.getItem(KEY) || ''
+        } catch {
+          return input.value
+        }
+      }
+
+      const api = (method, body) =>
+        fetch('/api/comments' + (method === 'GET' ? '?admin' : ''), {
+          method,
+          headers: {
+            Authorization: 'Bearer ' + getKey(),
+            'Content-Type': 'application/json'
+          },
+          body: body ? JSON.stringify(body) : undefined
+        }).then(async (res) => {
+          const data = await res.json()
+          if (!res.ok) throw new Error(data.error || 'Request failed')
+          return data
+        })
+
+      const button = (label, className, onClick) => {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.textContent = label
+        if (className) b.className = className
+        b.addEventListener('click', onClick)
+        return b
+      }
+
+      const render = (c) => {
+        const li = document.createElement('li')
+        if (c.hidden) li.className = 'hidden'
+
+        const meta = document.createElement('div')
+        meta.className = 'meta'
+        const link = document.createElement('a')
+        link.href = '/post/' + c.slug + '/#comments'
+        link.target = '_blank'
+        link.textContent = c.slug
+        meta.append(
+          c.name + ' · ' + new Date(c.createdAt).toLocaleString() + ' · ',
+          link
+        )
+        if (c.hidden) {
+          const badge = document.createElement('span')
+          badge.className = 'badge'
+          badge.textContent = 'Hidden'
+          meta.append(badge)
+        }
+
+        const text = document.createElement('p')
+        text.className = 'text'
+        text.textContent = c.text
+
+        const actions = document.createElement('div')
+        actions.className = 'actions'
+        actions.append(
+          button(c.hidden ? 'Unhide' : 'Hide', '', async () => {
+            await api('PATCH', { slug: c.slug, id: c.id, hidden: !c.hidden })
+            load()
+          })
+        )
+        // Two clicks to delete, since it can't be undone
+        const del = button('Delete', 'danger', async () => {
+          if (del.dataset.armed) {
+            await api('DELETE', { slug: c.slug, id: c.id })
+            li.remove()
+            return
+          }
+          del.dataset.armed = '1'
+          del.textContent = 'Confirm delete'
+          del.className = 'confirm'
+        })
+        actions.append(del)
+
+        li.append(meta, text, actions)
+        return li
+      }
+
+      async function load() {
+        status.textContent = 'Loading…'
+        try {
+          const { comments } = await api('GET')
+          list.replaceChildren(...comments.map(render))
+          status.textContent = comments.length ? '' : 'No comments yet.'
+        } catch (err) {
+          list.replaceChildren()
+          status.textContent = err.message
+        }
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault()
+        try {
+          localStorage.setItem(KEY, input.value.trim())
+        } catch {}
+        load()
+      })
+
+      if (getKey()) load()
+    </script>
+  </body>
+</html>
