@@ -41,13 +41,6 @@ const reelTitle = ({ data }: (typeof snippets)[number]) =>
 	data.title || data.company || 'Snippet'
 const reelRows = [0, 1].map((row) => snippets.filter((_, i) => i % 2 === row))
 
-// Ticker companies that have a snippet link to it (newest snippet wins)
-const companySnippets: Record<string, string> = {}
-for (const { id, data } of snippets) {
-	const company = data.company?.toLowerCase()
-	if (company && !(company in companySnippets)) companySnippets[company] = id
-}
-
 const used = new Set(snippets.flatMap((s) => s.data.tags))
 const sectors = [
 	...SECTORS.filter((tag) => used.has(tag)),
@@ -223,7 +216,6 @@ const sectors = [
 		id='ticker'
 		role='region'
 		aria-label='Market ticker, quotes delayed'
-		data-companies={JSON.stringify(companySnippets)}
 	>
 		<div class='ticker-viewport'>
 			<div class='ticker-track' id='ticker-track'></div>
@@ -522,10 +514,6 @@ const sectors = [
 				target.classList.add('is-flash')
 			}
 			reel?.addEventListener('click', jumpTo)
-			// The ticker fills in later, so listen from the document
-			document.addEventListener('click', (e) => {
-				if (e.target.closest('#ticker')) jumpTo(e)
-			})
 
 			// ---------- Title wheel (wide screens): follows the page as you scroll ----------
 			const wheel = document.getElementById('wheel')
@@ -669,27 +657,12 @@ const sectors = [
 				const { quotes } = await res.json()
 				if (!res.ok || !quotes.length) throw new Error('no quotes')
 
-				// "Amazon" matches a snippet about "Amazon Web Services", and so on
-				const companies = Object.entries(JSON.parse(ticker.dataset.companies))
-				const snippetFor = (label) => {
-					const name = label.toLowerCase()
-					return companies.find(
-						([company]) => company === name || company.startsWith(`${name} `)
-					)?.[1]
-				}
-
 				const group = document.createElement('div')
 				group.className = 'ticker-group'
 				for (const q of quotes) {
 					const up = q.change >= 0
-					const id = snippetFor(q.label)
-					const item = document.createElement(id ? 'a' : 'span')
+					const item = document.createElement('span')
 					item.className = 'ticker-item'
-					if (id) {
-						item.href = `#${id}`
-						item.dataset.target = id
-						item.title = `Read the ${q.label} snippet`
-					}
 
 					const label = document.createElement('b')
 					label.textContent = q.label
@@ -709,7 +682,6 @@ const sectors = [
 				// Two identical groups so the loop scrolls seamlessly
 				const copy = group.cloneNode(true)
 				copy.setAttribute('aria-hidden', 'true')
-				for (const link of copy.querySelectorAll('a')) link.tabIndex = -1
 				track.replaceChildren(group, copy)
 				track.style.setProperty('--duration', `${quotes.length * 5}s`)
 				track.classList.add('is-running')
@@ -1340,56 +1312,25 @@ const sectors = [
 		display: flex;
 	}
 
-	/* Each quote, with a hairline between them */
 	.ticker-track :global(.ticker-item) {
 		display: inline-flex;
-		align-items: center;
-		gap: 0.55rem;
-		padding: 0 1.25rem;
-		border-left: 1px solid var(--border-color);
+		gap: 0.5rem;
+		padding: 0 1.4rem;
 		white-space: nowrap;
 		color: var(--link-color);
-		text-decoration: none;
 	}
 
-	/* Company names in the page's serif, numbers stay mono */
 	.ticker-track :global(.ticker-item b) {
-		font-family: 'EB Garamond', serif;
-		font-size: 1.05rem;
-		font-weight: 600;
-		letter-spacing: 0.01em;
-		color: var(--heading-color);
-	}
-
-	/* Companies with a snippet: hover hints that they open it */
-	.ticker-track :global(a.ticker-item b) {
-		text-decoration: underline;
-		text-decoration-color: transparent;
-		text-underline-offset: 3px;
-		transition: text-decoration-color 0.2s ease;
-	}
-
-	.ticker-track :global(a.ticker-item:hover b) {
-		text-decoration-color: currentColor;
-	}
-
-	/* Daily change as a tinted pill */
-	.ticker-track :global(.up),
-	.ticker-track :global(.down) {
-		padding: 0.1rem 0.45rem;
-		border-radius: 999px;
-		font-size: 0.75rem;
 		font-weight: 500;
+		color: var(--heading-color);
 	}
 
 	.ticker-track :global(.up) {
 		color: var(--up);
-		background: color-mix(in srgb, var(--up) 14%, transparent);
 	}
 
 	.ticker-track :global(.down) {
 		color: var(--down);
-		background: color-mix(in srgb, var(--down) 14%, transparent);
 	}
 
 	@keyframes ticker-scroll {
