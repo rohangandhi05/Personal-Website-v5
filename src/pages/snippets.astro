@@ -36,10 +36,6 @@ const SECTORS = [
 	'Energy',
 	'Industrials'
 ]
-// Title reel: every snippet, split across two rows that drift in opposite directions
-const reelTitle = ({ data }: (typeof snippets)[number]) =>
-	data.title || data.company || 'Snippet'
-const reelRows = [0, 1].map((row) => snippets.filter((_, i) => i % 2 === row))
 
 const used = new Set(snippets.flatMap((s) => s.data.tags))
 const sectors = [
@@ -63,33 +59,6 @@ const sectors = [
 	<div class='masthead'>
 		<h1 class='page-title'>Snippets</h1>
 	</div>
-
-	{
-		snippets.length > 0 && (
-			<div role='navigation' class='reel' id='reel' aria-label='All snippets'>
-				{reelRows.map((row, r) => (
-					<div class='reel-row' data-dir={r === 0 ? '1' : '-1'}>
-						{/* The copy makes the loop seamless; only the first is read out */}
-						{[false, true].map((copy) => (
-							<ul class='reel-group' aria-hidden={copy ? 'true' : undefined}>
-								{row.map((snippet) => (
-									<li>
-										<a
-											href={`#${snippet.id}`}
-											data-target={snippet.id}
-											tabindex={copy ? -1 : undefined}
-										>
-											{reelTitle(snippet)}
-										</a>
-									</li>
-								))}
-							</ul>
-						))}
-					</div>
-				))}
-			</div>
-		)
-	}
 
 	<div class='toolbar' id='toolbar' hidden>
 		<label class='search'>
@@ -417,88 +386,6 @@ const sectors = [
 				target.scrollIntoView()
 			}
 
-			// ---------- Title reel: drifts, pauses on hover, jumps to a snippet ----------
-			const reel = document.getElementById('reel')
-			if (reel) {
-				const rows = [...reel.querySelectorAll('.reel-row')]
-				const paused = new Set()
-				// Exact positions, since scrollLeft can round away sub-pixel steps
-				const pos = new Map()
-				for (const row of rows) {
-					const pause = () => paused.add(row)
-					const resume = () => paused.delete(row)
-					row.addEventListener('pointerenter', pause)
-					row.addEventListener('pointerleave', resume)
-					row.addEventListener('focusin', pause)
-					row.addEventListener('focusout', resume)
-					row.addEventListener('touchstart', pause, { passive: true })
-					row.addEventListener('touchend', () => setTimeout(resume, 2500))
-					// Wrap around at the copy so manual scrolling loops too
-					row.addEventListener(
-						'scroll',
-						() => {
-							const half = row.scrollWidth / 2
-							if (row.scrollLeft >= half) row.scrollLeft -= half
-							else if (row.scrollLeft <= 0) row.scrollLeft += half
-							// A manual scroll moved it, so continue from there
-							if (Math.abs(row.scrollLeft - pos.get(row)) > 1)
-								pos.set(row, row.scrollLeft)
-						},
-						{ passive: true }
-					)
-					row.scrollLeft = row.dataset.dir === '-1' ? row.scrollWidth / 4 : 1
-					pos.set(row, row.scrollLeft)
-				}
-
-				if (!reduceMotion) {
-					const SPEED = 0.03 // px per ms
-					let last = performance.now()
-					const drift = (now) => {
-						const step = Math.min(now - last, 50) * SPEED
-						last = now
-						for (const row of rows) {
-							// Paused, or not on screen
-							if (paused.has(row) || !row.clientWidth) continue
-							const half = row.scrollWidth / 2
-							let next = pos.get(row) + step * row.dataset.dir
-							if (next >= half) next -= half
-							else if (next <= 0) next += half
-							pos.set(row, next)
-							row.scrollLeft = next
-						}
-						requestAnimationFrame(drift)
-					}
-					requestAnimationFrame(drift)
-				}
-			}
-
-			// ---------- Clicking a title in the reel opens its snippet ----------
-			const jumpTo = (e) => {
-				const link = e.target.closest('a[data-target]')
-				if (!link) return
-				e.preventDefault()
-				const target = document.getElementById(link.dataset.target)
-				if (!target) return
-				// Clear any search or filter that would hide it
-				if (state.raw || state.tag !== '*') {
-					input.value = ''
-					state.raw = ''
-					state.tag = '*'
-					for (const c of chips?.querySelectorAll('.chip') ?? []) {
-						const active = c.dataset.tag === '*'
-						c.classList.toggle('is-active', active)
-						c.setAttribute('aria-pressed', String(active))
-					}
-					apply()
-				}
-				history.replaceState(null, '', `#${target.id}`)
-				openTarget()
-				target.classList.remove('is-flash')
-				void target.offsetWidth
-				target.classList.add('is-flash')
-			}
-			reel?.addEventListener('click', jumpTo)
-
 			// ---------- Fade snippets in as they scroll into view ----------
 			if (!reduceMotion && 'IntersectionObserver' in window) {
 				document.documentElement.classList.add('reveal')
@@ -639,100 +526,6 @@ const sectors = [
 	.masthead .page-title {
 		margin-bottom: 0;
 		text-align: left;
-	}
-
-	/* ---------- Title reel: every snippet title, drifting ---------- */
-	.reel {
-		display: grid;
-		gap: 0.1rem;
-		margin: 1rem 0 0;
-		mask-image: linear-gradient(
-			to right,
-			transparent,
-			#000 2.5rem,
-			#000 calc(100% - 2.5rem),
-			transparent
-		);
-	}
-
-	.reel-row {
-		display: flex;
-		overflow-x: auto;
-		scrollbar-width: none;
-		/* Room for an enlarged title so it isn't clipped */
-		padding: 0.45rem 0;
-	}
-
-	.reel-row::-webkit-scrollbar {
-		display: none;
-	}
-
-	.reel-group {
-		display: flex;
-		flex-shrink: 0;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.reel-group li {
-		flex-shrink: 0;
-		padding: 0 1.6rem 0 0;
-	}
-
-	/* A small mark between titles */
-	.reel-group li::after {
-		content: '·';
-		margin-left: 1.6rem;
-		color: var(--border-color);
-	}
-
-	.reel-group a {
-		display: inline-block;
-		font-family: 'EB Garamond', serif;
-		font-size: 1.05rem;
-		font-style: italic;
-		white-space: nowrap;
-		color: var(--link-hover-color);
-		text-decoration: none;
-		transition:
-			transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
-			color 0.2s ease;
-	}
-
-	.reel-group a:hover,
-	.reel-group a:focus-visible {
-		transform: scale(1.3);
-		color: var(--heading-color);
-	}
-
-	.reel-group a:focus-visible {
-		outline: none;
-		text-decoration: underline;
-	}
-
-	/* Brief tint on the snippet the reel jumped to */
-	.snippet.is-flash {
-		animation: snippet-flash 1.6s ease-out;
-	}
-
-	@keyframes snippet-flash {
-		from {
-			background: color-mix(in srgb, var(--heading-color) 8%, transparent);
-		}
-		to {
-			background: transparent;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.reel-group a {
-			transition: none;
-		}
-
-		.snippet.is-flash {
-			animation: none;
-		}
 	}
 
 	/* ---------- Sticky toolbar: search plus sector chips ---------- */
