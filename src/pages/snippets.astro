@@ -622,6 +622,44 @@ const sectors = [
 				snippets.forEach((s) => reveal.observe(s))
 			}
 
+			// ---------- Collapse an opened snippet once it's scrolled past ----------
+			const nextShown = (el) => {
+				let next = el.nextElementSibling
+				while (next && !next.getClientRects().length)
+					next = next.nextElementSibling
+				return next
+			}
+			let collapsing = false
+			const collapsePassed = () => {
+				collapsing = false
+				const line = toolbar.offsetHeight
+				for (const snippet of snippets) {
+					// Leave short snippets and ones a search opened alone
+					if (
+						snippet.classList.contains('is-collapsed') ||
+						snippet.querySelector('.snippet-toggle').hidden ||
+						'autoOpen' in snippet.dataset ||
+						snippet.getBoundingClientRect().bottom >= line
+					)
+						continue
+					// Shrinking above the reader would jump the page, so hold what's below in place
+					const below = nextShown(snippet)
+					const before = below?.getBoundingClientRect().top
+					setOpen(snippet, false)
+					if (below)
+						window.scrollBy(0, below.getBoundingClientRect().top - before)
+				}
+			}
+			window.addEventListener(
+				'scroll',
+				() => {
+					if (collapsing) return
+					collapsing = true
+					requestAnimationFrame(collapsePassed)
+				},
+				{ passive: true }
+			)
+
 			// ---------- Back to top ----------
 			let ticking = false
 			const updateBackToTop = () => {
