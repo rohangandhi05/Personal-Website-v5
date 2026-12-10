@@ -519,8 +519,9 @@ const sectors = [
 			const wheel = document.getElementById('wheel')
 			if (wheel) {
 				const items = [...wheel.querySelectorAll('li')]
-				const ITEM = 30 // px between titles along the drum
-				const RADIUS = 230
+				const ITEM = 46 // px between titles along the drum
+				const RADIUS = 190 // smaller = a tighter, more curved drum
+				const FRONT_SCALE = 1.3 // the snippet being read
 				const STEP = ITEM / RADIUS // radians per title
 				const EDGE = Math.PI / 2 - 0.1
 				const wide = matchMedia('(min-width: 1240px)')
@@ -534,11 +535,16 @@ const sectors = [
 					items.forEach((li, i) => {
 						const angle = (i - offset) * STEP
 						const back = Math.abs(angle) > EDGE
-						li.style.opacity = back ? '0' : String(Math.cos(angle) ** 2)
+						li.style.opacity = back ? '0' : String(Math.cos(angle) ** 1.5)
 						li.style.pointerEvents = back ? 'none' : ''
 						if (back) return
-						li.style.transform = `translateY(calc(-50% + ${RADIUS * Math.sin(angle)}px)) rotateX(${-angle}rad)`
-						li.classList.toggle('is-front', Math.abs(angle) < STEP / 2)
+						// Titles shrink as they turn away, and grow as they reach the front
+						const nearFront = Math.max(0, 1 - Math.abs(i - offset))
+						const scale =
+							(0.7 + 0.3 * Math.cos(angle)) *
+							(1 + (FRONT_SCALE - 1) * nearFront)
+						li.style.transform = `translateY(calc(-50% + ${RADIUS * Math.sin(angle)}px)) rotateX(${-angle}rad) scale(${scale})`
+						li.classList.toggle('is-front', nearFront > 0.5)
 					})
 				}
 
@@ -785,10 +791,10 @@ const sectors = [
 		.wheel {
 			display: block;
 			position: fixed;
-			left: 2rem;
+			left: 1.5rem;
 			top: 50%;
 			z-index: 4;
-			width: calc((100vw - 45rem) / 2 - 4rem);
+			width: calc((100vw - 45rem) / 2 - 3rem);
 			height: min(30rem, 70vh);
 			transform: translateY(-50%);
 			/* Fade the top and bottom of the drum into the page */
@@ -807,7 +813,7 @@ const sectors = [
 			margin: 0;
 			padding: 0;
 			list-style: none;
-			perspective: 700px;
+			perspective: 420px;
 		}
 
 		.wheel li {
@@ -823,7 +829,7 @@ const sectors = [
 			display: block;
 			overflow: hidden;
 			font-family: 'EB Garamond', serif;
-			font-size: 1rem;
+			font-size: 1.15rem;
 			font-style: italic;
 			white-space: nowrap;
 			text-overflow: ellipsis;
@@ -839,8 +845,18 @@ const sectors = [
 				color 0.2s ease;
 		}
 
+		/* The snippet being read: full title, wrapping, narrower so its scale fits */
+		.wheel li.is-front {
+			right: 25%;
+		}
+
 		.wheel li.is-front a {
+			white-space: normal;
 			color: var(--heading-color);
+		}
+
+		.wheel li.is-front a span {
+			display: inline;
 		}
 
 		/* Enlarged on hover, with room to show the whole title */
