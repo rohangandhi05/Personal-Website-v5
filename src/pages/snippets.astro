@@ -522,6 +522,7 @@ const sectors = [
 				const ITEM = 38 // px between titles along the drum
 				const RADIUS = 290 // smaller = a tighter, more curved drum
 				const FRONT_SCALE = 1.22 // the snippet being read
+				const BULGE = 48 // px the front of the drum pushes out to the right
 				const STEP = ITEM / RADIUS // radians per title
 				const EDGE = Math.PI / 2 - 0.1
 				const wide = matchMedia('(min-width: 1240px)')
@@ -541,9 +542,9 @@ const sectors = [
 						// Titles shrink as they turn away, and grow as they reach the front
 						const nearFront = Math.max(0, 1 - Math.abs(i - offset))
 						const scale =
-							(0.7 + 0.3 * Math.cos(angle)) *
+							(0.5 + 0.5 * Math.cos(angle)) *
 							(1 + (FRONT_SCALE - 1) * nearFront)
-						li.style.transform = `translateY(calc(-50% + ${RADIUS * Math.sin(angle)}px)) rotateX(${-angle}rad) scale(${scale})`
+						li.style.transform = `translate(${BULGE * Math.cos(angle) ** 2}px, calc(-50% + ${RADIUS * Math.sin(angle)}px)) rotateX(${-angle * 1.15}rad) scale(${scale})`
 						li.classList.toggle('is-front', nearFront > 0.5)
 					})
 				}
@@ -814,7 +815,7 @@ const sectors = [
 			margin: 0;
 			padding: 0;
 			list-style: none;
-			perspective: 600px;
+			perspective: 380px;
 		}
 
 		.wheel li {
