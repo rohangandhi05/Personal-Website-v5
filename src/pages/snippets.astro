@@ -519,9 +519,9 @@ const sectors = [
 			const wheel = document.getElementById('wheel')
 			if (wheel) {
 				const items = [...wheel.querySelectorAll('li')]
-				const ITEM = 46 // px between titles along the drum
+				const ITEM = 38 // px between titles along the drum
 				const RADIUS = 190 // smaller = a tighter, more curved drum
-				const FRONT_SCALE = 1.3 // the snippet being read
+				const FRONT_SCALE = 1.22 // the snippet being read
 				const STEP = ITEM / RADIUS // radians per title
 				const EDGE = Math.PI / 2 - 0.1
 				const wide = matchMedia('(min-width: 1240px)')
@@ -829,7 +829,7 @@ const sectors = [
 			display: block;
 			overflow: hidden;
 			font-family: 'EB Garamond', serif;
-			font-size: 1.15rem;
+			font-size: 1.05rem;
 			font-style: italic;
 			white-space: nowrap;
 			text-overflow: ellipsis;
