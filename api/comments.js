@@ -3,7 +3,6 @@
 // and the moderation page (/admin/comments.html) can hide or delete any comment.
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 
-const NAME_MAX = 40
 const TEXT_MIN = 2
 const TEXT_MAX = 1000
 const MAX_LINKS = 1
@@ -59,15 +58,13 @@ async function listComments(slug) {
 // Normalise so "Great post!!" and "great post" count as the same comment
 const normalise = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '')
 
-function validate(name, text) {
+function validate(text) {
 	if (text.length < TEXT_MIN) return 'Write a little more first.'
 	if (text.length > TEXT_MAX)
 		return `Keep it under ${TEXT_MAX.toLocaleString()} characters.`
-	if (name.length > NAME_MAX)
-		return `Keep your name under ${NAME_MAX} characters.`
-	if ((`${name} ${text}`.match(LINK) || []).length > MAX_LINKS)
+	if ((text.match(LINK) || []).length > MAX_LINKS)
 		return 'Only one link per comment, please.'
-	if (BLOCKED.some((re) => re.test(name) || re.test(text)))
+	if (BLOCKED.some((re) => re.test(text)))
 		return 'That comment contains language that isn’t allowed here.'
 	return null
 }
@@ -81,12 +78,8 @@ function isAdmin(req) {
 	return a.length === b.length && timingSafeEqual(a, b)
 }
 
-const publicView = ({ id, name, text, createdAt }) => ({
-	id,
-	name,
-	text,
-	createdAt
-})
+// Every comment is anonymous; any name stored before is never sent out
+const publicView = ({ id, text, createdAt }) => ({ id, text, createdAt })
 
 function send(res, status, body) {
 	res.setHeader('Content-Type', 'application/json')
@@ -105,7 +98,9 @@ async function handleGet(req, res) {
 		for (const ref of recent) {
 			const [slug, id] = ref.split('/')
 			const raw = await redis('HGET', key(slug), id)
-			if (raw) comments.push({ slug, ...JSON.parse(raw) })
+			if (!raw) continue
+			const comment = JSON.parse(raw)
+			comments.push({ slug, ...publicView(comment), hidden: comment.hidden })
 		}
 		return send(res, 200, { comments })
 	}
@@ -143,12 +138,11 @@ async function handlePost(req, res) {
 		return send(res, 200, { ok: true })
 	}
 
-	const name = String(body.name || '').trim() || 'Anonymous'
 	const text = String(body.text || '')
 		.replace(/\r\n/g, '\n')
 		.replace(/\n{3,}/g, '\n\n')
 		.trim()
-	const problem = validate(name, text)
+	const problem = validate(text)
 	if (problem) return send(res, 422, { error: problem })
 
 	const existing = await listComments(slug)
@@ -157,7 +151,6 @@ async function handlePost(req, res) {
 
 	const comment = {
 		id: randomBytes(8).toString('hex'),
-		name,
 		text,
 		createdAt: new Date().toISOString(),
 		hidden: false

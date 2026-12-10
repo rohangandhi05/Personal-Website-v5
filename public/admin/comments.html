@@ -191,7 +191,7 @@
         link.target = '_blank'
         link.textContent = c.slug
         meta.append(
-          c.name + ' · ' + new Date(c.createdAt).toLocaleString() + ' · ',
+          new Date(c.createdAt).toLocaleString() + ' · ',
           link
         )
         if (c.hidden) {

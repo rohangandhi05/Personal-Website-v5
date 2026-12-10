@@ -14,16 +14,7 @@ const { slug } = Astro.props
 
 	<form class='comment-form'>
 		<label>
-			<span>Name <em>(optional)</em></span>
-			<input
-				name='name'
-				maxlength='40'
-				placeholder='Anonymous'
-				autocomplete='nickname'
-			/>
-		</label>
-		<label>
-			<span>Comment</span>
+			<span>Comment <em>(posted anonymously)</em></span>
 			<textarea name='text' rows='4' minlength='2' maxlength='1000' required
 			></textarea>
 		</label>
@@ -43,7 +34,7 @@ const { slug } = Astro.props
 	const status = section.querySelector('.comment-status') as HTMLElement
 	const submit = form.querySelector('button') as HTMLButtonElement
 
-	type Comment = { id: string; name: string; text: string; createdAt: string }
+	type Comment = { id: string; text: string; createdAt: string }
 
 	// A random id so one visitor's reports only count once
 	const reporterId = () => {
@@ -74,7 +65,7 @@ const { slug } = Astro.props
 		const meta = document.createElement('p')
 		meta.className = 'comment-meta'
 		const name = document.createElement('strong')
-		name.textContent = comment.name
+		name.textContent = 'Anonymous'
 		const date = document.createElement('time')
 		date.dateTime = comment.createdAt
 		date.textContent = fmt(comment.createdAt)
@@ -139,7 +130,6 @@ const { slug } = Astro.props
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
 					slug,
-					name: data.get('name'),
 					text: data.get('text')
 				})
 			})
@@ -246,7 +236,6 @@ const { slug } = Astro.props
 		color: var(--link-hover-color);
 	}
 
-	.comment-form input,
 	.comment-form textarea {
 		font: inherit;
 		font-size: 1.05em;
@@ -262,7 +251,6 @@ const { slug } = Astro.props
 		min-height: 6rem;
 	}
 
-	.comment-form input:focus,
 	.comment-form textarea:focus {
 		outline: none;
 		border-color: var(--link-hover-color);
