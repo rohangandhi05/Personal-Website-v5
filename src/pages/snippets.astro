@@ -515,25 +515,24 @@ const sectors = [
 			}
 			reel?.addEventListener('click', jumpTo)
 
-			// ---------- Title wheel (wide screens): a drum of titles rolling upward ----------
+			// ---------- Title wheel (wide screens): follows the page as you scroll ----------
 			const wheel = document.getElementById('wheel')
 			if (wheel) {
 				const items = [...wheel.querySelectorAll('li')]
-				const n = items.length
 				const ITEM = 30 // px between titles along the drum
 				const RADIUS = 230
 				const STEP = ITEM / RADIUS // radians per title
 				const EDGE = Math.PI / 2 - 0.1
 				const wide = matchMedia('(min-width: 1240px)')
+				// Latest snippet at the front to start with
 				let offset = 0
-				let hovering = false
-
-				// Distance from the front of the drum, in titles, wrapped to [-n/2, n/2)
-				const wrap = (d) => (((d % n) + n * 1.5) % n) - n / 2
+				let target = 0
+				let focused = null
+				let running = false
 
 				const render = () => {
 					items.forEach((li, i) => {
-						const angle = wrap(i - offset) * STEP
+						const angle = (i - offset) * STEP
 						const back = Math.abs(angle) > EDGE
 						li.style.opacity = back ? '0' : String(Math.cos(angle) ** 2)
 						li.style.pointerEvents = back ? 'none' : ''
@@ -543,40 +542,60 @@ const sectors = [
 					})
 				}
 
-				wheel.addEventListener('pointerenter', () => (hovering = true))
-				wheel.addEventListener('pointerleave', () => (hovering = false))
-				// Scrolling over the wheel spins it instead of the page
-				wheel.addEventListener(
-					'wheel',
-					(e) => {
-						e.preventDefault()
-						offset += e.deltaY / ITEM / 2
-						render()
-					},
-					{ passive: false }
-				)
+				// The snippet being read sits at the front, part way to the next one
+				const reading = () => {
+					const line = toolbar.offsetHeight + 24
+					const shown = snippets.filter(
+						(s) => !s.classList.contains('is-hidden')
+					)
+					if (!shown.length) return 0
+					const tops = shown.map((s) => s.getBoundingClientRect().top)
+					let i = 0
+					while (i + 1 < shown.length && tops[i + 1] <= line) i++
+					const from = snippets.indexOf(shown[i])
+					if (i + 1 === shown.length || tops[i] > line) return from
+					const progress = (line - tops[i]) / (tops[i + 1] - tops[i])
+					return from + progress * (snippets.indexOf(shown[i + 1]) - from)
+				}
+
+				// Ease the drum toward its target so it turns smoothly
+				const tick = () => {
+					const goal = focused ?? target
+					offset = reduceMotion ? goal : offset + (goal - offset) * 0.18
+					if (Math.abs(goal - offset) < 0.001) offset = goal
+					render()
+					running = offset !== goal
+					if (running) requestAnimationFrame(tick)
+				}
+				const sync = () => {
+					if (!wide.matches) return
+					target = reading()
+					if (!running) {
+						running = true
+						requestAnimationFrame(tick)
+					}
+				}
+
+				window.addEventListener('scroll', sync, { passive: true })
+				// Filtering, loading more or resizing moves the snippets under the line
+				new ResizeObserver(sync).observe(document.body)
+				wide.addEventListener('change', sync)
+
 				// Tabbing to a title brings it round to the front
 				wheel.addEventListener('focusin', (e) => {
 					const li = e.target.closest('li')
 					if (!li) return
-					offset = items.indexOf(li)
-					render()
+					focused = items.indexOf(li)
+					sync()
+				})
+				wheel.addEventListener('focusout', () => {
+					focused = null
+					sync()
 				})
 				wheel.addEventListener('click', jumpTo)
 
-				const SPEED = 0.0006 // titles per ms
-				let last = performance.now()
-				const roll = (now) => {
-					const dt = Math.min(now - last, 50)
-					last = now
-					if (wide.matches && !hovering && !reduceMotion) {
-						offset = (offset + dt * SPEED) % n
-						render()
-					}
-					requestAnimationFrame(roll)
-				}
 				render()
-				requestAnimationFrame(roll)
+				sync()
 			}
 
 			// ---------- Fade snippets in as they scroll into view ----------
