@@ -76,6 +76,64 @@
         --sui-focus-ring-color: hsl(211 100% 52% / 60%);
       }
 
+      /* Writing | Comments switcher, floating at the bottom of the screen.
+         Kept clear of Sveltia's own UI, which owns the URL hash. */
+      .desk-tabs {
+        position: fixed;
+        left: 50%;
+        bottom: 16px;
+        z-index: 2147483647;
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        transform: translateX(-50%);
+        border-radius: 10px;
+        background: rgb(118 118 128 / 0.16);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+        font: 13px/1 -apple-system, BlinkMacSystemFont, 'SF Pro Text',
+          system-ui, sans-serif;
+      }
+
+      .desk-tabs button {
+        padding: 7px 16px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: #1d1d1f;
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .desk-tabs button[aria-selected='true'] {
+        background: #fff;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+      }
+
+      html[data-theme='dark'] .desk-tabs button {
+        color: #f5f5f7;
+      }
+
+      html[data-theme='dark'] .desk-tabs button[aria-selected='true'] {
+        background: #636366;
+      }
+
+      .desk-comments {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483646;
+        width: 100%;
+        height: 100%;
+        border: none;
+        background: #f5f5f7;
+      }
+
+      .desk-comments[hidden] {
+        display: none;
+      }
+
       /* Post title reads like a document title */
       [data-key-path='title'] input {
         font-size: 1.5em;
@@ -99,5 +157,51 @@
     </script>
     <!-- Sveltia CMS: reads config.yml from this folder -->
     <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+
+    <!-- A second tab for comment moderation (comments.html in this folder) -->
+    <script>
+      ;(() => {
+        const TAB = 'desk-tab'
+        const tabs = document.createElement('div')
+        tabs.className = 'desk-tabs'
+        tabs.setAttribute('role', 'tablist')
+
+        const frame = document.createElement('iframe')
+        frame.className = 'desk-comments'
+        frame.title = 'Comments'
+        frame.hidden = true
+
+        const show = (name) => {
+          // Load the comments page the first time it's opened
+          if (name === 'comments' && !frame.src) frame.src = 'comments.html'
+          frame.hidden = name !== 'comments'
+          for (const b of tabs.children)
+            b.setAttribute('aria-selected', String(b.dataset.tab === name))
+          try {
+            sessionStorage.setItem(TAB, name)
+          } catch {}
+        }
+
+        for (const [name, label] of [
+          ['writing', 'Writing'],
+          ['comments', 'Comments']
+        ]) {
+          const b = document.createElement('button')
+          b.type = 'button'
+          b.setAttribute('role', 'tab')
+          b.dataset.tab = name
+          b.textContent = label
+          b.addEventListener('click', () => show(name))
+          tabs.append(b)
+        }
+
+        document.body.append(frame, tabs)
+        let start = 'writing'
+        try {
+          start = sessionStorage.getItem(TAB) || start
+        } catch {}
+        show(start)
+      })()
+    </script>
   </body>
 </html>
