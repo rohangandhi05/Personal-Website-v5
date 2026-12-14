@@ -3,7 +3,7 @@ title: Warren Buffet Title
 description: Finance
 pubDate: 2026-12-14T13:12:00.000-07:00
 tags: []
-draft: false
+draft: true
 ---
 
 Buffett, in his own words
